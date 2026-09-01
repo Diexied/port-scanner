@@ -40,6 +40,11 @@ ports = range(start_port, end_port + 1)
 with ThreadPoolExecutor(max_workers=100) as executor:
     results = executor.map(scan_port, ports)
 
-    for port in results:
-        if port is not None:
-            print(f"Port {port} is OPEN")
+for port in results:
+    if port is not None:
+        try:
+            service = socket.getservbyport(port, "tcp")
+        except OSError:
+            service = "Unknown"
+
+        print(f"Port {port} is OPEN - Service: {service}")
