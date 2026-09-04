@@ -23,28 +23,52 @@ if start_port < 1 or end_port > 65535:
     print("Ports must be between 1 and 65535.")
     exit()
 
+def http_probe(sock, host):
+    try:
+        request = (
+            f"GET / HTTP/1.1\r\n"
+            f"Host: {host}\r\n"
+            f"Connection: close\r\n"
+            f"\r\n"
+        )
+
+        sock.sendall(request.encode())
+
+        data = sock.recv(1024)
+
+        return data.decode(errors="replace").strip()
+
+    except (socket.timeout, ConnectionResetError, OSError):
+        return "No HTTP response"
+
 def scan_port(port):
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.settimeout(0.5)
 
     result = sock.connect_ex((host, port))
-
-    sock.close()
-
     if result == 0:
-        return port
+        try:
+            banner = http_probe(sock, host)
 
+        except Exception:
+            banner = "No response"
+
+        sock.close()
+        return port, banner
 
 ports = range(start_port, end_port + 1)
 
 with ThreadPoolExecutor(max_workers=100) as executor:
     results = executor.map(scan_port, ports)
 
-for port in results:
-    if port is not None:
+for result in results:
+    if result is not None:
+        port, banner = result
+
         try:
             service = socket.getservbyport(port, "tcp")
         except OSError:
             service = "Unknown"
 
         print(f"Port {port} is OPEN - Service: {service}")
+        print(f"Banner: {banner}")
