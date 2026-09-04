@@ -36,10 +36,26 @@ def http_probe(sock, host):
 
         data = sock.recv(1024)
 
-        return data.decode(errors="replace").strip()
+        return data
 
     except (socket.timeout, ConnectionResetError, OSError):
         return "No HTTP response"
+
+def parse_http_response(data):
+    text = data.decode(errors="replace")
+
+    lines = text.splitlines()
+
+    status = lines[0] if lines else "Unknown"
+
+    server = "Unknown"
+
+    for line in lines:
+        if line.lower().startswith("server:"):
+            server = line.split(":", 1)[1].strip()
+            break
+
+    return status, server
 
 def scan_port(port):
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -47,14 +63,13 @@ def scan_port(port):
 
     result = sock.connect_ex((host, port))
     if result == 0:
-        try:
-            banner = http_probe(sock, host)
+        data = http_probe(sock, host)
 
-        except Exception:
-            banner = "No response"
+        status, server = parse_http_response(data)
 
         sock.close()
-        return port, banner
+
+        return port, status, server
 
 ports = range(start_port, end_port + 1)
 
@@ -63,12 +78,13 @@ with ThreadPoolExecutor(max_workers=100) as executor:
 
 for result in results:
     if result is not None:
-        port, banner = result
+        port, status, server = result
 
         try:
             service = socket.getservbyport(port, "tcp")
         except OSError:
             service = "Unknown"
 
-        print(f"Port {port} is OPEN - Service: {service}")
-        print(f"Banner: {banner}")
+        print(f"Port {port} is OPEN")
+        print(f"Status: {status}")
+        print(f"Server: {server}")
