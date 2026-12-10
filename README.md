@@ -59,6 +59,7 @@ Enter end port: 8443
     Service       : HTTP
     Server        : SimpleHTTP/0.6 Python/3.14.6
     TLS Version   : TLSv1.3
+```
 
 Example from a local HTTPS test server.
 
