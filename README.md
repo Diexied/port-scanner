@@ -48,11 +48,14 @@ python3 scanner.py
     * Ending port
 5. The scanner checks the specified TCP port range and displays information about open ports.
 
-Example
 
+## Example
+
+```text
 Enter target IP: 127.0.0.1
 Enter start port: 8443
 Enter end port: 8443
+
 [+] Port 8443 is OPEN
     Protocol      : HTTPS
     Status        : HTTP/1.0 200 OK
@@ -61,7 +64,8 @@ Enter end port: 8443
     TLS Version   : TLSv1.3
 ```
 
-Example from a local HTTPS test server.
+*Example from a local HTTPS test server.*
+
 
 Limitations
 
